@@ -1,0 +1,29 @@
+name: Issue report
+
+on:
+  schedule:
+    - cron: "17 13 * * 1" # Mondays at 13:17 UTC
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Public repository to report on, as OWNER/REPO (blank for this one)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - name: Write the report to the run summary
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ inputs.repo || github.repository }}
+        run: python issue_summary.py "$REPO" --format markdown >> "$GITHUB_STEP_SUMMARY"
